@@ -1,10 +1,15 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Eric Hart Lab · 交互实验室</title>
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Eric Hart Lab · 交互实验室</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f6f5ef;color:#163837;font:16px/1.6 system-ui}main{width:min(1140px,92%);margin:24px auto 80px}header,nav,footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{justify-content:space-between;letter-spacing:2px;font-size:13px}section{margin:22px 0;background:#103936;color:white;border-radius:22px;position:relative;overflow:hidden;padding:clamp(22px,4vw,54px)}svg{position:absolute;right:0;top:0;height:100%;width:46%}section div{position:relative}h1{font: bold clamp(30px,5vw,60px) serif;margin:12px 0}small{letter-spacing:2px;color:#edcb89}button,input{font:inherit;background:transparent;border:1px solid #c6cfca;border-radius:24px;padding:8px 16px;color:inherit}button{cursor:pointer}button[aria-pressed=true]{background:#163837;color:white}input{margin-left:auto;width:min(100%,290px);background:white}article{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(305px,100%),1fr));gap:16px;margin-top:18px}a{color:inherit;text-decoration:none}article a{background:white;padding:22px;border:1px solid #dfe4de;border-radius:16px;transition:.2s}article a:hover{transform:translateY(-3px);border-color:#26776c}b{float:right}em{font:600 13px system-ui;color:var(--c)}h2{font-size:21px;margin:18px 0 6px}p{margin:0;color:#506463;font-size:15px}footer{margin-top:28px}footer a{border-bottom:1px solid} @media(max-width:720px){svg{opacity:.25;width:76%}input{width:100%}button{padding:6px 10px;font-size:14px}}
-</style><main><header><strong>◈　ERIC HART LAB</strong><span id="count" aria-live="polite"></span></header>
-<section><svg viewBox="0 0 420 260" aria-hidden="true"><g transform="translate(210 130) rotate(-24)" fill="none" stroke="#8ebbb2"><circle r="101" stroke-dasharray="2 6"/><ellipse rx="199" ry="82"/><ellipse rx="150" ry="53"/><path d="M-220 0H220M0 -170V170" opacity=".5"/><circle fill="#edbf72" stroke="none" r="34"/><circle cx="150" r="13" fill="#88d5c3"/><circle cx="150" r="27"/><circle cx="150" cy="-27" r="4" fill="white"/></g></svg><div><small>自然科学　 /　传统文化　 /　数学</small><h1>交互实验室</h1>从太阳的轨迹，到九宫格里的数字规律。</div></section>
-<nav id="filters"><input id="q" type="search" aria-label="搜索实验" placeholder="搜索实验，如 圆周率、月球"></nav><article id="grid"></article>
-<footer>原版目录　<a href="science/index.html">科学</a>　<a href="tradition/index.html">传统文化</a>　<a href="math/index.html">数学</a></footer></main>
+*{box-sizing:border-box}body{margin:0;background:#f4f7f5;color:#153931;font:16px/1.6 system-ui,sans-serif}header{background:white;border-bottom:1px solid #dfe7e2}main,.bar{width:min(1140px,92%);margin:auto}.bar,nav,.top,.row,.foot,.label{display:flex;align-items:center;justify-content:space-between}.bar{min-height:76px}a{color:inherit;text-decoration:none}.brand{font:bold 21px system-ui;display:flex;align-items:center;gap:10px}.brand i{background:#163e35;color:#d2ee98;border-radius:11px;padding:6px 10px;font-style:normal}nav{gap:30px}nav a{padding:24px 0;color:#53675f;border-bottom:3px solid transparent}nav a[aria-current],nav a:hover{color:#096653;border-color:#096653;font-weight:600}.top{margin:42px 0 26px;gap:18px}h1,h2,p{margin:0}h1{font-size:32px}p,.row,footer{color:#60756d;font-size:14px}input{font:inherit;border:1px solid #d5e1da;background:white;border-radius:13px;padding:12px 16px;width:310px;max-width:100%}article{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}.card{background:white;border:1px solid #dfe8e2;border-radius:22px;overflow:hidden;box-shadow:0 5px 14px #10362a06;transition:.2s}.card:hover{transform:translateY(-4px);box-shadow:0 10px 22px #12382c12}.label{padding:20px 22px 10px;background:var(--t)}h2{font-size:22px}.art{aspect-ratio:3;background:url(subjects.webp) center var(--pos)/100% var(--size) no-repeat;mask-image:linear-gradient(transparent,#000 4%)}.info{padding:18px 21px}.foot{margin-top:16px;color:#146c57;font-weight:600;font-size:14px}.foot b{font-size:23px;color:#153931}.lesson{padding:22px}.lesson h2{font-size:19px;margin:14px 0 6px}.row{color:#15705e}.back{display:inline-block;color:#146c57;margin-bottom:10px}footer{margin:34px 0;border-top:1px solid #dce6df;padding-top:16px}a:focus-visible,input:focus-visible{outline:3px solid #239578;outline-offset:2px}
+@media(max-width:900px){article{gap:12px}.info,.lesson{padding:15px}nav{gap:17px}.label{padding:14px}}
+@media(max-width:740px){.bar,.top{flex-direction:column;align-items:stretch}.bar{padding-top:16px}nav a{padding:12px 0;font-size:14px}.top{margin:22px 0 18px}h1{font-size:26px}input{width:100%}article{grid-template-columns:1fr}.foot{margin-top:8px}}
+</style></head><body>
+<header><div class="bar"><a class="brand" href="./index.html"><i>◈</i> Eric Hart Lab</a><nav aria-label="学科导航"></nav></div></header>
+<main><div class="top"><div><a class="back" href="./index.html">← 返回总览</a><h1></h1><p id="status" aria-live="polite"></p></div>
+<input type="search" aria-label="搜索实验" placeholder="搜索全部实验，如月球、圆周率"></div>
+<article></article><footer>Eric Hart Lab　·　交互实验室</footer></main>
 <script>
 const groups=['全部','自然科学','传统文化','数学'];
 const data=[
@@ -19,16 +24,32 @@ const data=[
 [1,'从天安门到太空','沿高度轴向上探索，感受地面与太空的距离。','science/altitude/index.html','海拔'],
 ...[['wheel','十五层联动罗盘','从一个节气看月建与五行的对应。'],['hetu','河图洛书','对照两幅数图，找出奇偶与方位规律。'],['wuxing','阴阳五行','观察相生、相克与四季的传统对应。'],['house','传统风水与人居','对照传统方位与住宅环境。'],['date','黄道吉日','按日期查看传统历法的推演步骤。'],['pillars','四柱八字','了解年月日时与干支的对应关系。'],['animals','十二生肖','查看地支与生肖的循环次序。']].map(([id,t,d])=>[2,t,d,id]),
 ...['祖冲之密率|比较不同分数对圆周率 π 的近似。','鸡兔同笼|已知头和脚的数量，反推鸡兔各有多少。','孙子定理|从分组余数反推原数。','九章方田|改变田地尺寸，计算面积。','杨辉三角|寻找相邻数字相加的规律。','珠算练习|拨动算珠，认识十进位。','十六两制|看看旧制度量衡中半斤为何是八两。'].map((v,i)=>[3,...v.split('|'),i+1])];
-let active=0;
-const q=document.querySelector('#q'),grid=document.querySelector('#grid');
+
+const $=s=>document.querySelector(s),q=$('input'),params=new URLSearchParams(location.search);
+const active=[1,2,3].includes(+params.get('group'))?+params.get('group'):0;
+groups[0]='总览';
+const desc=['','日月星辰、四季变化与太空探索','历法、易学、五行与人居环境','圆周率、幻方、珠算与古代算术'];
+const url=i=>i?'?group='+i:'./index.html';
+$('nav').innerHTML=groups.map((name,i)=>'<a href="'+url(i)+'" '+(i===active?'aria-current="page"':'')+'>'+name+'</a>').join('');
+function belongs(g,id,i){return !i||g===i||i===3&&id==='square'}
+function subject(i){
+ const n=data.filter(([g,,,id])=>belongs(g,id,i)).length;
+ return '<a class="card" href="'+url(i)+'" style="--t:'+['','#dfedfc','#fff0d6','#ddf2e8'][i]+';--pos:'+[0,0,48.7,100][i]+'%;--size:'+[0,302,320,286][i]+'%"><div style="background:var(--t)"><div class="label"><h2>'+groups[i]+'</h2><span>0'+i+'</span></div><div class="art"></div></div><div class="info"><p>'+desc[i]+'</p><div class="foot"><span><b>'+n+'</b> 个实验</span>进入分类　→</div></div></a>'
+}
+function lesson([g,t,d,id]){
+ const href=g===3?'math/index.html?lesson='+id:id.includes('/')?id:'tradition/culture.html#'+(id==='wheel'?id:id+'-plus-0');
+ return '<a class="card lesson" href="'+href+'"><div class="row">'+groups[g]+(id==='square'?' · 数学':'')+'<span>↗</span></div><h2>'+t+'</h2><p>'+d+'</p></a>'
+}
 function render(){
-document.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',i===active));
-const rows=data.filter(([g,t,d,id,k])=>(!active||active===g||active===3&&id==='square')&&[t,d,k,groups[g]].join(' ').toLowerCase().includes(q.value.trim().toLowerCase()));
-document.querySelector('#count').textContent=rows.length+' / '+data.length+' 个实验';
-grid.innerHTML=rows.map(([g,t,d,id])=>{
-let url=g===3?'math/index.html?lesson='+id:id.includes('/')?id:'tradition/culture.html#'+(id==='wheel'?id:id+'-plus-0');
-return '<a href="'+url+'"><b>↗</b><em style="--c:'+['','#21609b','#99512e','#12765f'][g]+'">'+groups[g]+(id==='square'?' · 数学':'')+'</em><h2>'+t+'</h2><p>'+d+'</p></a>'}).join('')||'没有匹配的实验，请切换到全部或更换关键词。';
-history.replaceState(null,'','?group='+active+'&q='+encodeURIComponent(q.value))}
-groups.forEach((s,i)=>{let b=document.createElement('button');b.textContent=s;b.onclick=()=>{active=i;render()};q.before(b)});
-const params=new URLSearchParams(location.search);active=Number(params.get('group'))||0;q.value=params.get('q')||'';q.oninput=render;render()
-</script></html>
+ const term=q.value.trim().toLowerCase(),home=!active&&!term;
+ const rows=data.filter(([g,t,d,id,k])=>belongs(g,id,active)&&[t,d,k,groups[g]].join(' ').toLowerCase().includes(term));
+ $('.back').style.display=home?'none':'inline-block';
+ $('h1').textContent=active?groups[active]:term?'搜索结果':'实验室总览';
+ $('#status').textContent=home?'3 个学科 · '+data.length+' 个实验':rows.length+' 个实验'+(active===3?' · 含跨学科专题':'');
+ $('article').innerHTML=home?[1,2,3].map(subject).join(''):rows.map(lesson).join('')||'未找到实验，请更换关键词或返回总览。';
+}
+q.placeholder=active?'搜索'+groups[active]+'实验':q.placeholder;
+q.value=params.get('q')||'';
+q.oninput=()=>{render();history.replaceState(null,'',location.pathname+'?group='+active+'&q='+encodeURIComponent(q.value))};
+render();
+</script></body></html>
