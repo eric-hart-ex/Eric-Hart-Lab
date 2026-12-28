@@ -13,6 +13,7 @@
 <script>
 const groups=['全部','自然科学','传统文化','数学'];
 const data=[
+[2,'历史时空地图','拖动年代，看疆域、帝王世系与中外人物的交集。','history/index.html','朝代 年号 秦始皇 古今地名 世界历史 皇帝'],
 [1,'二十四节气与农历','改变地轴倾角，观察四季、昼夜与十九年七闰。','science/index.html','地球公转 自转 置闰 月球'],
 [2,'八卦与六十四卦','从六条爻出发，逐卦查看上下卦的组合。','gua','周易'],
 [3,'刘徽割圆术','不断增加正多边形边数，逼近圆周率 π。',0],
@@ -28,7 +29,7 @@ const data=[
 const $=s=>document.querySelector(s),q=$('input'),params=new URLSearchParams(location.search);
 const active=[1,2,3].includes(+params.get('group'))?+params.get('group'):0;
 groups[0]='总览';
-const desc=['','日月星辰、四季变化与太空探索','历法、易学、五行与人居环境','圆周率、幻方、珠算与古代算术'];
+const desc=['','日月星辰、四季变化与太空探索','历史地图、历法、易学与人居环境','圆周率、幻方、珠算与古代算术'];
 const url=i=>i?'?group='+i:'./index.html';
 $('nav').innerHTML=groups.map((name,i)=>'<a href="'+url(i)+'" '+(i===active?'aria-current="page"':'')+'>'+name+'</a>').join('');
 function belongs(g,id,i){return !i||g===i||i===3&&id==='square'}
