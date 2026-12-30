@@ -1,0 +1,162 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>自然科学 · Eric Hart Lab</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;width:min(1150px,94%);font:16px/1.65 system-ui;background:#f4f7f5;color:#183d37}header,.row,footer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header{padding:22px 0}a{color:#0d6a59;text-underline-offset:4px}h1{font-size:clamp(25px,4vw,36px);margin:8px 0}p{margin:5px 0 18px}main{display:grid;grid-template-columns:minmax(0,2fr) minmax(300px,1fr);gap:18px}section,aside,article{border:1px solid #dde7df;border-radius:20px;background:white;overflow:hidden}aside,article{padding:22px}svg{display:block;background:radial-gradient(ellipse at 35% 60%,#16494d,#0b2333);width:100%;font:18px system-ui;fill:#e6fffa}button,select{padding:8px 12px;border:1px solid #c9dcd5;border-radius:10px;font:inherit;color:inherit;background:white;cursor:pointer}button:hover,#play{background:#106553;color:white}input{width:100%;accent-color:#157563;margin:14px 0 22px}b,output{font-weight:700}output{color:#086651}#stats{display:flex;flex-wrap:wrap;gap:16px;padding:18px}#stats div{flex:1;min-width:110px;font-size:14px;color:#506861}strong{display:block;color:#10493e;font-size:20px}article{margin:16px 0}article p{margin:5px 0 14px}small{font-size:14px;color:#506861}footer{margin:18px 0 42px}#presets{display:flex;gap:7px;flex-wrap:wrap;margin-top:18px}#presets button{font-size:14px}h2{font-size:19px;margin:0 0 12px}@media(max-width:800px){main{display:block}aside{margin-top:12px}svg{font-size:21px}#stats{gap:6px;padding:12px}#stats div{min-width:83px}strong{font-size:16px}input{margin:9px 0 14px}}
+</style>
+<header><a href="../../index.html?group=1">← 自然科学</a><select id="menu" aria-label="切换实验"></select></header>
+<h1></h1><p id="sub"></p><main><section><svg viewBox="0 0 620 392" role="img"></svg><div id="stats" aria-live="polite"></div></section>
+<aside><h2>实验参数</h2><div id="controls"></div><div class="row"><button id="play">▶ 播放</button><button id="reset">重置</button></div><div id="presets"></div></aside></main>
+<article><b>动手试试</b><p id="task"></p><b>原理与限制</b><p id="note"></p><a id="source" target="_blank" rel="noopener">参考资料 ↗</a></article>
+<footer><small>ERIC HART LAB　 /　自然科学</small><a id="next"></a></footer>
+<script>
+const topics=[["shadow","圭表与日晷实验室","调节日期和真太阳时，看北京的杆影如何移动。","太阳高度 节气 影长","https://www.gml.noaa.gov/grad/solcalc/solareqns.PDF"],["tide","潮汐形成模拟器","转动月球，比较朔望大潮与上下弦小潮。","引潮力 月相","https://oceanservice.noaa.gov/facts/springtide.html"],["zone","地球经纬度与时区","移动经纬线交点，对照世界时、地方平太阳时和区时。","北京时间 时差","https://www.rmg.co.uk/stories/time/what-longitude"],["gravity","万有引力与宇宙速度","改变发射高度与速度，观察落地、环绕和逃逸。","牛顿 引力 第一宇宙速度","https://openstax.org/books/university-physics-volume-1/pages/13-4-satellite-orbits-and-energy"],["plates","地球板块运动与大陆漂移","把百万年压缩到滑杆上，比较张裂、汇聚与错动。","地震 俯冲","https://pubs.usgs.gov/gip/dynamic/understanding.html"],["wind","大气环流与季风形成","切换冬夏，观察陆海温差如何改变近地面风向。","三圈环流 东亚季风","https://weather.metoffice.gov.uk/learn-about/weather/types-of-weather/wind/monsoons"],["voyage","经纬度与古代航海","用北天极高度估纬度，再用航海钟推算经度。","测星 导航","https://www.rmg.co.uk/stories/time/what-longitude"],["stars","北斗七星与北极星","转动北天星图，沿天璇、天枢寻找北极星。","北天极 星空 指极星","https://science.nasa.gov/image-article/apod-1999-october-06-polaris-the-north-star/"]]
+const $=s=>document.querySelector(s),lab=new URLSearchParams(location.search).get('lab'),idx=Math.max(0,topics.findIndex(t=>t[0]===lab))
+const [key,title,desc,,source]=topics[idx],next=topics[(idx+1)%8]
+document.title=title+' · Eric Hart Lab'
+$('h1').textContent=title;$('#sub').textContent=desc;$('#source').href=source
+$('#next').href='?lab='+next[0];$('#next').textContent=next[1]+' →'
+$('#menu').innerHTML=topics.map(t=>'<option value="'+t[0]+'">'+t[1]+'</option>').join('')
+$('#menu').value=key;$('#menu').onchange=e=>location.search='?lab='+e.target.value
+const D=Math.PI/180,{sin,cos,atan2,asin,sqrt,abs,PI,min,max,round}=Math,Y='#ffc968',G='#71e3cc',B='#79bdfa',W='#e7f5f7',M='#739aab'
+const f=(x,n=1)=>Number(x).toFixed(n),clock=m=>{m=(round(m)%1440+1440)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}
+let art,stats,sliders,timer,animate
+function line(x,y,u,v,c=M,w=2,d=''){art+='<line x1="'+x+'" y1="'+y+'" x2="'+u+'" y2="'+v+'" stroke="'+c+'" stroke-width="'+w+'" stroke-dasharray="'+d+'"/>'}
+function arrow(x,y,u,v,c=Y){line(x,y,u,v,c,3);let a=atan2(v-y,u-x);for(let b of [a-.45,a+.45])line(u,v,u-12*cos(b),v-12*sin(b),c,3)}
+function dot(x,y,r,c){art+='<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/>'}
+function ring(x,y,r,c=M){art+='<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="none" stroke="'+c+'"/>'}
+function label(x,y,s,c=W){art+='<text x="'+x+'" y="'+y+'" fill="'+c+'" text-anchor="middle">'+s+'</text>'}
+function poly(p,c,fill='none',w=3){art+='<polyline points="'+p.join(' ')+'" stroke="'+c+'" fill="'+fill+'" stroke-width="'+w+'" stroke-linejoin="round"/>'}
+function block(x,y,w,h,c){art+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="5" fill="'+c+'"/>'}
+function globe(){
+ ring(310,183,142)
+ for(let a=-75;a<=75;a+=15){
+ let r=142*cos(a*D),y=183-142*sin(a*D)
+ line(310-r,y,310+r,y,a?M:G,1)
+ if(a>=0)art+='<ellipse cx="310" cy="183" rx="'+142*sin(a*D)+'" ry="142" fill="none" stroke="'+M+'"/>'
+ }
+}
+function earth(x,y,r){dot(x,y,r,'#388ccc');for(let a of [-.5,0,.5])line(x-r*.84,y+r*a,x+r*.84,y+r*a,'#89d4eb',1);ring(x,y,r,'#a8e6fb')}
+function setup(config,axis,presets,task,note){
+ animate=axis
+ $('#task').textContent=task;$('#note').textContent=note
+ $('#controls').innerHTML=config.map(([n,l,h,s,v,u],i)=>'<label><div class="row">'+n+'<output></output></div><input aria-label="'+n+'" type="range" min="'+l+'" max="'+h+'" step="'+s+'" value="'+v+'" data-unit="'+u+'"></label>').join('')
+ sliders=[...document.querySelectorAll('input')]
+ sliders.forEach(s=>s.oninput=()=>{stop();draw()})
+ function set(values){stop();sliders.forEach((s,i)=>s.value=values[i]);draw()}
+ $('#reset').onclick=()=>set(config.map(a=>a[4]))
+ for(let [name,...values] of presets){let b=document.createElement('button');b.textContent=name;b.onclick=()=>set(values);$('#presets').append(b)}
+ draw()
+}
+function stop(){clearInterval(timer);timer=null;$('#play').textContent='▶ 播放'}
+$('#play').onclick=()=>{if(timer)return stop();$('#play').textContent='Ⅱ 暂停';let s=sliders[animate];timer=setInterval(()=>{s.value=+s.value>=+s.max?s.min:+s.value+ +s.step*(key==='gravity'?20:1);draw()},90)}
+function draw(){
+ art='';const v=sliders.map(s=>{s.parentNode.querySelector('output').textContent=s.value+s.dataset.unit;return +s.value})
+ models[key](...v)
+ $('svg').innerHTML=art;$('svg').setAttribute('aria-label',title+' '+stats.join(' '))
+ $('#stats').innerHTML=stats.map(([n,x])=>'<div>'+n+'<strong>'+x+'</strong></div>').join('')
+}
+const models={
+shadow(day,t,lat,h){
+ let d=23.44*D*sin(2*PI*(day-81)/365),p=lat*D,H=(t-12)*15*D
+ let z=sin(p)*sin(d)+cos(p)*cos(d)*cos(H),alt=asin(z)/D
+ let x=cos(d)*sin(H),y=cos(p)*sin(d)-sin(p)*cos(d)*cos(H),r=Math.hypot(x,y),L=h*r/z
+ for(let i=1;i<=4;i++)ring(185,193,33*i)
+ for(let i=0;i<24;i++)line(185+122*sin(i*15*D),193-122*cos(i*15*D),185+132*sin(i*15*D),193-132*cos(i*15*D))
+ label(185,46,'北');label(185,353,'南');label(30,200,'西');label(340,200,'东')
+ if(z>1e-6&&r>1e-6){let k=min(132,L*33)/max(r,1e-8);arrow(185,193,185+x*k,193+y*k,G);dot(185-110*x/max(r,1e-8),193-110*y/max(r,1e-8),10,Y)}
+ dot(185,193,6,W);label(477,67,'圭表侧视图');line(370,295,596,295);line(412,295,412,295-h*32,W,6)
+ if(z>1e-6){let end=412+min(180,L*32);line(412,295,end,295,G,7);line(412,295-h*32,end,295-h*32+(end-412)*z/max(r,1e-8),Y)}
+ label(480,335,z<=1e-6?'太阳未升起':L>4?'长影超出表盘':'每圈 1 米',Y)
+ stats=[['真太阳时',clock(t*60)],['太阳高度',f(alt)+'°'],['杆影长度',z>1e-6?f(L,2)+' 米':'无直射']]
+},
+tide(a,t){
+ let m=a*D,theta=t*15*D,level=b=>cos(2*(b-m))+.46*cos(2*b),pts=[]
+ for(let i=0;i<=360;i+=2){let b=i*D,r=97+18*level(b);pts.push([262+r*cos(b),196-r*sin(b)])}
+ poly(pts,G,'#2d858e');earth(262,196,69);ring(262,196,152)
+ dot(262+152*cos(m),196-152*sin(m),14,W);dot(553,196,39,Y);label(553,264,'太阳');line(262,196,262+152*cos(m),196-152*sin(m),W,1,'5 5')
+ let r=97+18*level(theta);dot(262+r*cos(theta),196-r*sin(theta),6,Y)
+ label(310,383,'白色为月球　黄点为观测站',G)
+ stats=[['日月夹角',min(a,360-a)+'°'],['相对振幅',f(Math.hypot(cos(2*m)+.46,sin(2*m)),2)],['站点相对水位',f(level(theta),2)]]
+},
+zone(lon,lat,t,offset){
+ globe();let x=310+142*sin(lon*D)*cos(lat*D),y=183-142*sin(lat*D)
+ dot(x,y,7,Y);label(310,365,abs(lon)+'°'+(lon<0?'W':'E')+'　'+abs(lat)+'°'+(lat<0?'S':'N')+'　'+(abs(lon)>90?'背面投影':'正面投影'))
+ label(80,184,'西经');label(540,184,'东经');label(310,28,'北')
+ let out=m=>clock(m)+(m<0?' 前日':m>=1440?' 次日':'')
+ stats=[['UTC',clock(60*t)],['地方平太阳时',out(60*t+4*lon)],['所选区时',out(60*(t+offset))]]
+},
+gravity(h,v,m){
+ let mu=398600.44,R=6371,r=R+h,c=sqrt(mu/r),e=v*v/c**2-1,s=112/r,pts=[],state=abs(e)<.002?'近圆轨道':e>=1?'逃逸':e<0&&r*(1+e)/(1-e)<=R?'撞地':'椭圆轨道'
+ earth(290,208,R*s);ring(290,208,112);label(290,214,'地球')
+ for(let i=0;i<=1440;i++){let a=i*PI/720,k=r*(1+e)/(1+e*cos(a));if(k<R-1e-5||k>r*5||k<0)break;pts.push([290+s*k*cos(a),208-s*k*sin(a)])}
+ if(pts.length>1)poly(pts,Y);else line(402,208,290+s*R,208,Y,4)
+ dot(402,208,6,W);arrow(402,208,402,208-v*7,G);label(310,369,state+' · 水平发射',Y)
+ stats=[['引力',f(mu*m*1000/r**2)+' N'],['圆轨道速度',f(c,2)+' km/s'],['逃逸速度',f(c*sqrt(2),2)+' km/s']]
+},
+plates(t,v,mode){
+ let km=t*v*10,u=km/20
+ label(310,40,['张裂 · 新洋壳形成','汇聚 · 大洋板块俯冲','转换 · 沿断层错动'][mode],Y)
+ if(mode===2){
+ block(60,80,247,230,'#39776e');block(313,80,247,230,'#976441')
+ line(80,195-u,307,195-u,W,6);line(313,195+u,540,195+u,W,6)
+ arrow(180,235,180,110);arrow(440,155,440,280)
+ }else{
+ block(30,130,560,70,'#377c9b');block(30,200,560,130,'#8b483b')
+ if(!mode){
+ block(30,166,280-u,47,'#79bda8');block(310+u,166,280-u,47,'#79bda8')
+ block(310-u,166,u*2,47,'#d99a56');arrow(310,290,310,177);arrow(235,104,110,104);arrow(385,104,510,104)
+ }else{
+ poly([[30,180],[295,180],[375+u,245+u*.8]],'#81c7bb','none',35)
+ poly([[304,160],[398,94],[440,140],[590,140],[590,208],[370,208],[304,160]],'#ab805b','#ab805b')
+ arrow(90,99,215,99);arrow(550,84,460,84);dot(130+2*u,179,6,Y)
+ }}
+ label(310,368,mode===2?'俯视 · 白线为原始标记':'剖面 · 箭头表示相对运动')
+ stats=[['相对速率',v+' cm/年'],['演化时间',t+' 百万年'],['累计相对位移',km+' km']]
+},
+wind(month,contrast){
+ let delta=contrast*cos((month-7)*PI/6),summer=delta>0.01,calm=abs(delta)<.01
+ label(310,31,'理想化经向环流 · 南 → 北')
+ for(let i=0;i<6;i++){
+ let x=40+i*90,dir=i%2?-1:1
+ label(x,175,abs(i-3)*30+'°');let p=[]
+ for(let n=0;n<=60;n++)p.push([x+45+44*cos(n*PI/30),92+41*sin(n*PI/30)])
+ poly(p,M);arrow(x+45-dir*17,133,x+45+dir*17,133,G)
+ label(x+45,99,['极地','费雷尔','哈德莱','哈德莱','费雷尔','极地'][i],W)}
+ label(580,175,'90°');block(36,292,274,64,summer?'#b87542':'#4a7b83');block(310,292,274,64,'#357eaa')
+ label(170,331,'东亚大陆');label(445,331,'海洋')
+ if(!calm){let l=summer?450:170,r=620-l;arrow(l,270,r,270,G);arrow(r,213,l,213);arrow(r,270,r,213);arrow(l,213,l,270)}
+ label(310,248,calm?'温差接近零':summer?'近地面向陆':'近地面向海')
+ stats=[['月份',month+' 月'],['假设陆温 − 海温',f(delta)+' ℃'],['热力驱动',calm?'弱':summer?'夏季型':'冬季型']]
+},
+voyage(lat,t,error){
+ let lon=(12-t-error/60)*15;lon=((lon+540)%360)-180
+ block(0,295,620,97,'#245f78');line(32,295,590,295,W);let x=128+244*cos(lat*D),y=295-244*sin(lat*D)
+ line(128,295,x,y,Y);dot(x,y,7,Y);label(x+50,y-12,'北天极')
+ let pts=[];for(let i=0;i<=lat;i++)pts.push([128+66*cos(i*D),295-66*sin(i*D)])
+ poly(pts,G);label(237,282,lat+'°',G);poly([[77,293],[112,326],[192,326],[217,293],[77,293]],W,'#815235')
+ label(482,88,'本地平正午');label(482,127,'12:00',Y);label(482,182,'格林尼治钟');label(482,220,clock(t*60+error),G)
+ stats=[['估计北纬',lat+'°'],['推算经度',f(abs(lon),2)+'°'+(lon<0?'W':'E')],['钟差造成的偏差',f(abs(error)/4,2)+'°']]
+},
+stars(t){
+ const pos=(ra,d)=>{let a=(ra-11-t)*PI/12,r=(90-d)*4.75;return [310+r*sin(a),189-r*cos(a)]}
+ for(let i=1;i<5;i++)ring(310,189,i*45)
+ line(300,189,320,189);line(310,179,310,199)
+ const p=[[11.03,56.38],[11.06,61.75],[11.90,53.69],[12.26,57.03],[12.9,55.96],[13.4,54.93],[13.79,49.31]].map(a=>pos(...a))
+ poly([1,0,2,3,1].map(i=>p[i]),G);poly(p.slice(3),G)
+ const pole=pos(2.53,89.26);line(...p[1],...pole,Y,2,'6 5')
+ p.forEach(a=>dot(...a,4.5,W));dot(...pole,6,Y)
+ label(310,376,'北天极附近星图 · 黄点为北极星',Y)
+ for(let i of [0,1]){let [x,y]=p[i];label(x+(x>310?36:-36),y+(y>189?1:6),i?'天枢':'天璇')}
+ stats=[['恒星时偏移',t+' 小时'],['天球转角',f(t*15,0)+'°'],['寻星方向','天璇 → 天枢']]
+}}
+const configs={
+shadow:[[['年内第',1,365,1,172,' 天'],['真太阳时',0,23.75,.25,12,' h'],['纬度（北正南负）',-89,89,1,40,'°'],['表高',.5,5,.5,2,' m']],1,[['北京夏至',172,12,40,2],['北京冬至',355,12,40,2],['赤道春分附近',81,12,0,2]],'保持杆高不变，比较冬夏正午影长，再播放一天。','竖直表杆的影长等于杆高除以太阳高度角的正切。俯视图上北下南，黄点表示太阳方向。采用正弦近似赤纬，忽略折射，使用真太阳时。竖杆投影为日晷原理演示，外圈等分为方位刻度。'],
+tide:[[['月球相对太阳方位',0,360,5,0,'°'],['观测站转动时间',0,24,.25,0,' h']],1,[['朔',0,0],['上弦',90,0],['望',180,0],['下弦',270,0]],'在上弦与朔之间切换，再播放黄点绕行一周，比较水位起伏。','平衡潮示意。地球两侧相对地心的引力差形成潮隆。叠加月、日半日潮，太阳项取月球的约 0.46 倍。保持日月方向不变，形变放大，不用于沿岸潮时预报。'],
+zone:[[['经度（东正西负）',-180,180,1,116,'°'],['纬度（北正南负）',-90,90,1,40,'°'],['UTC 小时',0,23.75,.25,4,' h'],['区时偏移 UTC',-12,14,.25,8,' h']],2,[['北京',116,40,4,8],['喀什',76,39,4,8],['伦敦冬季',0,51,4,0],['东京',140,36,18,9]],'对比北京和喀什。为什么同一钟表时刻，太阳位置不同？','经度每向东 1°，地方平太阳时快 4 分钟。纬度不决定时差。球面以零度经线居中，背面点透视显示。区时由手动指定的 UTC 偏移决定，不自动推断行政时区或夏令时。'],
+gravity:[[['发射高度',100,2000,10,400,' km'],['水平速度',0,14,.01,7.67,' km/s'],['物体质量',1,1000,1,100,' kg']],1,[['落地',400,5,100],['近圆轨道',400,7.67,100],['椭圆',400,8.4,100],['逃逸',400,11,100]],'先选近圆轨道，再增加质量。看看引力与圆轨道速度分别如何变化。','球对称地球模型，F = GMm/r²，圆轨道速度 √(GM/r)，逃逸速度是其 √2 倍。半径取 6371 km，忽略大气和自转。黄线为轨道，超出视野部分截断。'],
+plates:[[['经过时间',0,30,1,10,' 百万年'],['相对速率',1,10,1,4,' cm/年'],['边界类型',0,2,1,0,'']],0,[['张裂',10,4,0],['汇聚',10,4,1],['转换',10,4,2]],'每年移动 4 厘米，持续 2500 万年能移动多远？','相对位移 = 速率 × 时间。1 cm/年持续百万年约为 10 km。0 张裂、1 汇聚、2 转换。用匀速模型理解大陆漂移，非具体大陆的古地理复原。'],
+wind:[[['月份',1,12,1,7,' 月'],['温差振幅',0,25,1,12,' ℃']],0,[['冬季',1,12],['夏季',7,12],['无温差',7,0]],'切换冬夏，比较上下两支气流。把温差设成零还会显示热力环流吗？','上图为纬向平均的三圈环流，下图单独演示陆海热力差异。陆温变化幅度大，暖侧空气上升。温差按余弦假设，未模拟地转偏向、地形和实际降水。'],
+voyage:[[['北天极高度',0,85,1,35,'°'],['本地平正午时的 UTC',0,23.75,.25,4,' h'],['航海钟误差',-60,60,1,0,' 分']],1,[['东经120°',35,4,0],['西经75°',40,17,0],['钟快4分钟',35,4,4]],'先用北天极高度估纬度，再让航海钟快 4 分钟，观察经度变化。','北半球理想地平线上，北天极高度等于纬度。北极星只近似指向北天极。精密航海钟属于后来的航海技术，本例用 UTC 近似格林尼治平时，假设已校正均时差，不能用于实际导航。'],
+stars:[[['恒星时偏移',0,24,.25,0,' h']],0,[['起点',0],['六小时后',6],['半圈后',12]],'沿天璇到天枢方向延伸约五倍间距，寻找北极星。播放时观察谁离旋转中心最近。','以北天极为中心，用近似 J2000 赤经赤纬投影。十字是北天极，北极星略偏离中心。图中恒星时为相对偏移，不含当地地平线、岁差和实时可见性。']
+}
+setup(...configs[key])
+</script></html>

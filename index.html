@@ -23,13 +23,21 @@ const data=[
 [1,'日月食与月球轨道','观察太阳、地球和月球何时排成一线。','science/eclipse/index.html'],
 [2,'住宅日照','改变纬度与朝向，比较冬夏阳光入室的深度。','tradition/sunlight.html','太阳'],
 [1,'从天安门到太空','沿高度轴向上探索，感受地面与太空的距离。','science/altitude/index.html','海拔'],
+[1,"圭表与日晷实验室","调节日期和真太阳时，看北京的杆影如何移动。","science/explore/index.html?lab=shadow","太阳高度 节气 影长"],
+[1,"潮汐形成模拟器","转动月球，比较朔望大潮与上下弦小潮。","science/explore/index.html?lab=tide","引潮力 月相"],
+[1,"地球经纬度与时区","移动经纬线交点，对照世界时、地方平太阳时和区时。","science/explore/index.html?lab=zone","北京时间 时差"],
+[1,"万有引力与宇宙速度","改变发射高度与速度，观察落地、环绕和逃逸。","science/explore/index.html?lab=gravity","牛顿 引力 第一宇宙速度"],
+[1,"地球板块运动与大陆漂移","把百万年压缩到滑杆上，比较张裂、汇聚与错动。","science/explore/index.html?lab=plates","地震 俯冲"],
+[1,"大气环流与季风形成","切换冬夏，观察陆海温差如何改变近地面风向。","science/explore/index.html?lab=wind","三圈环流 东亚季风"],
+[1,"经纬度与古代航海","用北天极高度估纬度，再用航海钟推算经度。","science/explore/index.html?lab=voyage","测星 导航"],
+[1,"北斗七星与北极星","转动北天星图，沿天璇、天枢寻找北极星。","science/explore/index.html?lab=stars","北天极 星空 指极星"],
 ...[['wheel','十五层联动罗盘','从一个节气看月建与五行的对应。'],['hetu','河图洛书','对照两幅数图，找出奇偶与方位规律。'],['wuxing','阴阳五行','观察相生、相克与四季的传统对应。'],['house','传统风水与人居','对照传统方位与住宅环境。'],['date','黄道吉日','按日期查看传统历法的推演步骤。'],['pillars','四柱八字','了解年月日时与干支的对应关系。'],['animals','十二生肖','查看地支与生肖的循环次序。']].map(([id,t,d])=>[2,t,d,id]),
 ...['祖冲之密率|比较不同分数对圆周率 π 的近似。','鸡兔同笼|已知头和脚的数量，反推鸡兔各有多少。','孙子定理|从分组余数反推原数。','九章方田|改变田地尺寸，计算面积。','杨辉三角|寻找相邻数字相加的规律。','珠算练习|拨动算珠，认识十进位。','十六两制|看看旧制度量衡中半斤为何是八两。'].map((v,i)=>[3,...v.split('|'),i+1])];
 
 const $=s=>document.querySelector(s),q=$('input'),params=new URLSearchParams(location.search);
 const active=[1,2,3].includes(+params.get('group'))?+params.get('group'):0;
 groups[0]='总览';
-const desc=['','日月星辰、四季变化与太空探索','历史地图、历法、易学与人居环境','圆周率、幻方、珠算与古代算术'];
+const desc=['','天文、地理、海洋与力学','历史地图、历法、易学与人居环境','圆周率、幻方、珠算与古代算术'];
 const url=i=>i?'?group='+i:'./index.html';
 $('nav').innerHTML=groups.map((name,i)=>'<a href="'+url(i)+'" '+(i===active?'aria-current="page"':'')+'>'+name+'</a>').join('');
 function belongs(g,id,i){return !i||g===i||i===3&&id==='square'}
