@@ -1,12 +1,18 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>地球公转与极昼极夜 · Eric Hart Lab</title>
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>3D 地球公转实验室 · 极昼极夜 · Eric Hart Lab</title>
 <style>
 *{box-sizing:border-box}body{margin:auto;width:min(1200px,94%);background:#f3f6f4;color:#153e39;font:16px/1.7 system-ui,sans-serif}header,.row,.buttons{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header,.row{justify-content:space-between}header{padding:19px 0}a{color:#146756;text-underline-offset:4px}h1,h2,p{margin:0 0 10px}h1{font-size:clamp(25px,4vw,38px)}h2{font-size:19px}small,.hint{font-size:14px;color:#4e6865}.grid,.two,.four{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}.four{grid-template-columns:repeat(4,1fr)}section,article{background:white;padding:18px;border:1px solid #dce6e2;border-radius:18px;min-width:0}section{margin-bottom:14px}.sky{background:radial-gradient(ellipse at 50% 40%,#183f53,#081a2b 86%);color:white;border:0;overflow:hidden;padding:16px}.sky p{color:#bfd7df;font-size:14px;margin:6px 0 0}.sky b{color:#ffcf80}canvas{width:100%;display:block}button,select{font:inherit;color:inherit;background:white;border:1px solid #c7d9d3;padding:6px 13px;border-radius:10px;cursor:pointer}button:hover,button.active{background:#116655;color:white}.four article{padding:12px 17px}strong{display:block;font-size:clamp(18px,2.2vw,25px)}output{color:#126555;font-weight:700}input[type=range]{width:100%;margin:14px 0;accent-color:#12735f}input[type=checkbox]{accent-color:#12735f}label{cursor:pointer}.note{background:#e4f3ed;padding:13px;border-radius:10px;margin:12px 0 0}table{width:100%;font-size:14px;border-collapse:collapse;text-align:left}td,th{padding:7px 3px;border-bottom:1px solid #e4ece8}summary{cursor:pointer;font-weight:700}details{margin:12px 0}footer{padding:10px 0 40px}i{font-style:normal;color:#94520e} @media(max-width:780px){.grid,.two{grid-template-columns:1fr}.four{grid-template-columns:1fr 1fr;gap:8px}article,section,.sky{padding:12px}.buttons{gap:5px}button{font-size:14px;padding:6px 10px}.sky p{font-size:13px}header{font-size:14px}.grid{gap:9px}}
-</style>
+.space{background:#081a2b;color:#eaf8ff;padding:14px}.space button{background:#163448;color:#d3edf1;border-color:#31546a}.space button.active,.space button:hover{background:#9af1da;color:#073332}.space small{color:#b6cfd8}.space p{color:#cae1ec;margin:8px 0 0;font-size:14px}.layers{gap:16px;margin-top:8px}.layers label:first-child{color:#82cbff}.layers label:nth-child(2){color:#7cf3c3}.layers label:nth-child(4){color:#ffd281}#scene{height:clamp(340px,48vw,520px);cursor:grab;touch-action:none}#scene:active{cursor:grabbing}#readout{color:#ffda8e}@media(max-width:650px){.space button{font-size:13px;padding:5px 8px}.layers{font-size:14px;gap:8px}#scene{height:330px}}</style>
 <header><a href="../../index.html?group=1">← 自然科学</a><a href="../index.html">二十四节气与农历 ↗</a></header>
-<h1>地球公转与极昼极夜</h1><p>站在北纬 66°，夏至的太阳会落山吗？先观察黄点的一昼夜，再向北移动 1°。</p>
-<section><div class="row"><div class="buttons" id="seasons"><button>春分</button><button>夏至</button><button>秋分</button><button>冬至</button></div><div class="buttons"><button id="orbit">▶ 公转一年</button><button id="spin">▶ 自转一天</button><button id="reset">复位</button></div></div>
+<h1>3D 地球公转实验室 · 极昼极夜</h1><p>先选夏至，在黄道平视和赤道面视角之间切换。太阳真的移动了吗？</p>
+<section class="space">
+<div class="row"><div class="buttons" id="views"><button>自由旋转</button><button>黄道俯视</button><button>黄道平视</button><button>赤道面视角</button><button>跟随地球</button></div><div class="buttons"><button id="less" aria-label="缩小">−</button><button id="more" aria-label="放大">＋</button><button id="homeView">重置视角</button></div></div>
+<canvas id="scene" tabindex="0" aria-label="三维日地系统，可拖动旋转、滚轮缩放或使用方向键"></canvas>
+<div class="row"><b id="readout"></b><small>拖动旋转 · 滚轮或双指缩放</small></div>
+<div class="buttons layers"><label><input id="ec" type="checkbox" checked>黄道面</label><label><input id="eq" type="checkbox" checked>赤道面</label><label><input id="ax" type="checkbox" checked>地轴</label><label><input id="rays" type="checkbox" checked>太阳光</label><label><input id="arc" type="checkbox" checked>角度</label></div>
+<p id="guide"></p>
+</section><section><div class="row"><div class="buttons" id="seasons"><button>春分</button><button>夏至</button><button>秋分</button><button>冬至</button></div><div class="buttons"><button id="orbit">▶ 公转一年</button><button id="spin">▶ 自转一天</button><button id="reset">复位</button></div></div>
 <div class="row" style="margin-top:12px"><label for="lon">太阳黄经 · 从春分开始</label><output id="season"></output></div><input type="range" id="lon" min="0" max="360" step=".1" value="90">
-<div class="row"><label for="hour">观测点真太阳时</label><output id="time"></output></div><input id="hour" type="range" min="0" max="1440" value="0"></section>
+<div class="row"><label for="hour">观测点真太阳时</label><output id="time"></output></div><input id="hour" type="range" min="0" max="1440" value="0"><div class="buttons"><select id="frame" aria-label="逐帧步长"><option value="orbit">公转每帧 0.5°</option><option value="spin">自转每帧 5 分钟</option></select><button id="prior">← 前一帧</button><button id="pause">暂停</button><button id="after">后一帧 →</button></div></section>
 <div class="grid"><article class="sky"><div class="row"><b>01　公转轨道</b>北侧斜视</div><canvas id="path" width="1120" height="784" aria-label="地球在四个节气位置与当前公转轨迹"></canvas><p>蓝绿色轴线指向北极，全年保持平行。圆轨道因斜视呈椭圆，天体大小与距离不按比例。</p></article>
 <article class="sky"><div class="row"><b>02　地球昼夜面</b>太阳在左</div><canvas id="earth" width="1120" height="784" aria-label="自转地球上亮面和暗面及纬线"></canvas><p>视角跟随太阳调整。金线为回归线，青线为极圈，黄点为观测者，空心点表示转到背面。明暗按几何地平线绘制。</p></article></div>
 <div class="four" id="stats"></div>
@@ -30,7 +36,7 @@
 <details><summary>实验二　极夜是不是一整天漆黑？</summary><p>选北纬 67°、冬至。正午太阳中心只低于地平线约 0.44°。几何上没有日出，天空却可能很亮。大气散射会产生曙暮光，且太阳上缘可能仍可见。可见性受海拔、地形和大气影响。</p></details>
 <details><summary>实验三　为什么南北极的白昼能持续接近半年？</summary><p>选北极并播放公转。北极的太阳高度等于太阳赤纬，南极恰好相反。春分至秋分，北极太阳中心在地平线上方；秋分至次年春分则在下方。真实地球公转速度不均，两个时段并不等长。分点瞬间，极点的太阳中心在地平线上，不能简单填成 12 小时。</p></details>
 <details><summary>实验四　把地轴扶正，再把倾角改为 30°</summary><p>0° 时直射点始终位于赤道，两极的太阳中心始终贴着几何地平线，其余各纬度昼夜各半。改为 30°，极圈移到南北纬 60°，回归线移到南北纬 30°。观察两者怎样一同移动。</p></details>
-<details><summary>推导与模型边界</summary><p>令 ε 为黄赤交角，λ 为太阳黄经，φ 为观测纬度，H 为时角（真太阳时与正午相差一小时对应 15°）。太阳赤纬 δ = arcsin(sin ε × sin λ)。太阳中心高度 h 满足 sin h = sin φ sin δ + cos φ cos δ cos H。</p><p>令 h 为 0° 或 −0.833° 求日出日落时角。若全天高于阈值，记 24 小时；若全天低于阈值，记 0 小时。恰好相切时独立标注。标准折射修正仅为近似。</p><p>公转按太阳黄经匀速演示，非指定年份星历。自转和公转分开播放，前者冻结季节，后者固定观测点的当地真太阳时。地球为球体，不含地形、岁差及太阳日内赤纬变化。图中纬线为示意，背面用虚线。</p></details>
+<details><summary>推导与模型边界</summary><p>令 ε 为黄赤交角，λ 为太阳黄经，φ 为观测纬度，H 为时角（真太阳时与正午相差一小时对应 15°）。太阳赤纬 δ = arcsin(sin ε × sin λ)。太阳中心高度 h 满足 sin h = sin φ sin δ + cos φ cos δ cos H。</p><p>令 h 为 0° 或 −0.833° 求日出日落时角。若全天高于阈值，记 24 小时；若全天低于阈值，记 0 小时。恰好相切时独立标注。标准折射修正仅为近似。</p><p>三维图采用正交投影。轨道半径、球体半径与平面大小仅为示意。蓝色虚线为轨道法线，白线为地轴，绿色虚线为太阳方向在赤道面上的投影。橙点代表观测者，空心表示在背面。恒定方向的地轴与视角跟随产生的画面转动应分开理解。公转按太阳黄经匀速演示，非指定年份星历。自转和公转分开播放，前者冻结季节，后者固定观测点的当地真太阳时。地球为球体，不含地形、岁差及太阳日内赤纬变化。图中纬线为示意，背面用虚线。</p></details>
 </section><footer>延伸阅读　<a href="https://science.nasa.gov/helio-and-you-seasons-on-earth-mars-and-beyond/">NASA · 四季</a>　<a href="https://nsidc.org/learn/cryosphere-glossary/polar-day">NSIDC · 极昼</a>　<a href="https://gml.noaa.gov/grad/solcalc/calcdetails.html">NOAA · 日出日落</a></footer>
 <script>
 const $=id=>document.getElementById(id),D=Math.PI/180,{sin,cos,asin,acos,abs,min,max,round,hypot,PI}=Math
@@ -121,21 +127,168 @@ function render(){
  out('explain',abs(d)<eps?'太阳直射赤道，晨昏线穿过两极。除极点外，几何昼长均为 12 小时。':'太阳直射'+latname(d)+'。'+(d>0?'北极朝向太阳，南极背向太阳。':'南极朝向太阳，北极背向太阳。')+'今天几何极昼与极夜的临界纬度为南北纬 '+deg(90-abs(d))+'，只在至日抵达极圈。')
  $('rows').innerHTML=[...new Set([90,67,90-e,66,40,e,0,-e,-40,-66,e-90,-67,-90,p].map(n=>+n.toFixed(2)))].sort((a,b)=>b-a).map(n=>{let a=measure(n,d,h0);return '<tr'+(n===p?' style="background:#ffebc5"':'')+'><td>'+latname(n)+'</td><td>'+deg(a.hi)+'</td><td>'+deg(a.lo)+'</td><td>'+duration(a.hours)+'</td></tr>'}).join('')
  $('quarters').innerHTML=names.map((s,k)=>{let v=solar(k*90,e);return '<tr><td>'+s+'</td><td>'+latname(v)+'</td><td>'+deg(v)+'</td><td>'+deg(-v)+'</td></tr>'}).join('')
- orbit(l,e);globe(d,e,p,t);chart(m,t,h0)
+ paint();orbit(l,e);globe(d,e,p,t);chart(m,t,h0)
 }
 let job,mode
 function halt(){clearInterval(job);mode='';$('orbit').textContent='▶ 公转一年';$('spin').textContent='▶ 自转一天'}
 function play(id,key,end,step){
- let pause=mode===id;halt();if(pause)return
+ $('frame').value=id;let pause=mode===id;halt();if(pause)return
  mode=id;$(id).textContent='Ⅱ 暂停';let n=0
  job=setInterval(()=>{let s=$(key);s.value=(+s.value+step)%end;render();if(++n>=end/step)halt()},40)
 }
 $('orbit').onclick=()=>play('orbit','lon',360,.5)
 $('spin').onclick=()=>play('spin','hour',1440,5)
-for(let el of document.querySelectorAll('input'))el.oninput=()=>{halt();render()}
+for(let el of document.querySelectorAll('input:not(.layers input)'))el.oninput=()=>{halt();render()}
 function bind(id,key,vals){[...$(id).children].forEach((el,i)=>el.onclick=()=>{halt();$(key).value=vals(+$('tilt').value)[i];render()})}
 bind('seasons','lon',()=>[0,90,180,270]);bind('tilts','tilt',()=>[0,23.44,30,45])
 bind('places','lat',e=>[90,67,90-e,66,40,e,0,-e,-66,e-90,-67,-90])
-$('reset').onclick=()=>{halt();for(let el of document.querySelectorAll('input')){el.value=el.defaultValue;el.checked=false}render()}
+$('reset').onclick=()=>{halt();for(let el of document.querySelectorAll('input:not(.layers input)')){el.value=el.defaultValue;el.checked=false}render()}
+for(let el of document.querySelectorAll('.layers input'))el.oninput=()=>paint()
+// Orthographic 3D camera. World Z is ecliptic north. Unit of length: orbit radius / 3.
+const scene=$('scene'),ctx=scene.getContext('2d')
+const add=(a,b,k=1)=>a.map((v,i)=>v+k*b[i]),scale=(a,k)=>a.map(v=>v*k)
+const dot3=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0),unit=a=>scale(a,1/hypot(...a))
+const cross=([a,b,c],[x,y,z])=>[b*z-c*y,c*x-a*z,a*y-b*x]
+const mix=(a,b,t)=>add(scale(a,cos(t)),b,sin(t))
+const rotate3=(v,n,t)=>add(mix(v,cross(n,v),t),n,dot3(n,v)*(1-cos(t)))
+const Z=[0,0,1],X=[1,0,0],Y=[0,1,0],O=[0,0,0],R=.39
+let view=0,zoom=1,eye,right,up,track=false,lastView=-1
+function orient(dir,vertical){
+ eye=unit(dir);right=unit(cross(vertical,eye));up=cross(eye,right)
+}
+function setView(i){
+ view=i;zoom=1;track=i===4
+ if(!i)orient([.36,1,.69],Z)
+ paint()
+}
+function drag(dx,dy){
+ view=0
+ eye=rotate3(eye,up,-dx*.008);right=unit(cross(up,eye))
+ eye=unit(rotate3(eye,right,-dy*.008));up=cross(eye,right)
+ paint()
+}
+function magnify(k){if(!Number.isFinite(k))return;zoom=max(.55,min(5,zoom*k));paint()}
+const pointers=new Map()
+scene.onpointerdown=e=>{scene.setPointerCapture(e.pointerId);pointers.set(e.pointerId,[e.clientX,e.clientY])}
+const span=()=>{let [a,b]=pointers.values();return hypot(a[0]-b[0],a[1]-b[1])}
+scene.onpointermove=e=>{
+ let p=pointers.get(e.pointerId);if(!p)return
+ let old=pointers.size===2?span():0
+ pointers.set(e.pointerId,[e.clientX,e.clientY])
+ if(old)magnify(span()/old);else drag(e.clientX-p[0],e.clientY-p[1])
+}
+scene.onpointerup=scene.onpointercancel=scene.onlostpointercapture=e=>pointers.delete(e.pointerId)
+scene.onwheel=e=>{e.preventDefault();magnify(Math.exp(-e.deltaY*.001))}
+scene.onkeydown=e=>{let v={ArrowLeft:[-12,0],ArrowRight:[12,0],ArrowUp:[0,-12],ArrowDown:[0,12]}[e.key];if(v){e.preventDefault();drag(...v)}}
+$('more').onclick=()=>magnify(1.22);$('less').onclick=()=>magnify(1/1.22);$('homeView').onclick=()=>setView(0)
+;[...$('views').children].forEach((b,i)=>b.onclick=()=>setView(i))
+const tips=['蓝面穿过太阳和地球中心，绿面穿过地心。拖动比较两面，右上角示意图始终沿两面交线观察。','从黄道北侧看，地球逆时针公转。地轴北端的倾斜方向保持不变。','视线平行黄道面，日地中心始终等高。随公转调整观察方位，避免两球重叠。','绿色水平线是赤道面。太阳在左，北侧朝上。切换春分和夏至，看太阳赤纬从 0° 增至黄赤交角。','相机以地球为中心，太阳始终在左侧画外。切换冬夏至，观察哪一极始终处在阳光下。']
+function paint(){
+ if(!eye)return
+ const L=+$('lon').value*D,T=+$('tilt').value*D,H=(+$('hour').value/4-180)*D,lat=+$('lat').value*D
+ const S=[sin(L),-cos(L),0],E=scale(S,-3),N=[sin(T),0,cos(T)],U=[cos(T),0,-sin(T)],delta=asin(dot3(S,N))
+ const noon=unit(add(S,N,-dot3(S,N))),east=cross(N,noon),meridian=mix(noon,east,H)
+ if(view===1)orient(Z,Y)
+ if(view===2)orient(cross(Z,S),Z)
+ if(view===3)orient(cross(N,S),N)
+ if(view===4)orient(cross(Z,S),Z)
+ const W=scene.clientWidth,A=scene.clientHeight
+ if(!W||!A)return
+ const ratio=min(2,window.devicePixelRatio||1)
+ if(scene.width!==round(W*ratio)||scene.height!==round(A*ratio)){scene.width=round(W*ratio);scene.height=round(A*ratio)}
+ ctx.setTransform(ratio,0,0,ratio,0,0);ctx.clearRect(0,0,W,A)
+ const center=track?E:(view===2||view===3?scale(E,.5):O)
+ const k=zoom*(track?min(W,A)/2.05:view===2||view===3?min(W/5.5,A/4.7):min(W/8.6,A/(view===1?8.2:6.5)))
+ function project(p){let q=add(p,center,-1);return [W/2+k*dot3(q,right),A/2-k*dot3(q,up),k*dot3(q,eye)]}
+ const C=project(E),B=project(O),r=R*k,rs=.46*k
+ const blue='#76caff',mint='#72efbf',gold='#ffd17b'
+ function circle(x,y,r,col){ctx.beginPath();ctx.arc(x,y,r,0,2*PI);ctx.fillStyle=col;ctx.fill()}
+ function path(pts,col,width=1,fill='',dash=[]){
+ ctx.beginPath();pts.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.setLineDash(dash);ctx.strokeStyle=col;ctx.lineWidth=width;if(fill){ctx.fillStyle=fill;ctx.fill()}ctx.stroke();ctx.setLineDash([])}
+ function tag(x,y,s,col='#e6f7ff',size=13){
+ ctx.font='600 '+size+'px system-ui';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#081a2b';ctx.strokeText(s,x,y);ctx.fillStyle=col;ctx.fillText(s,x,y)}
+ function ring3(o,u,v,a,col,fill=''){
+ const points=Array.from({length:121},(_,i)=>project(add(o,mix(u,v,i*PI/60),a)))
+ path(points,col,1.25,fill)}
+ for(let i=0;i<115;i++)circle((i*157.7)%W,(i*i*13.79)%A,.8,'#b7edff55')
+ if($('ec').checked){
+ ring3(O,X,Y,3.56,blue+'88','#458ace25')
+ for(let i=0;i<12;i++)path([project(O),project(scale(mix(X,Y,i*PI/6),3.56))],'#76caff30')
+ }
+ ring3(O,X,Y,3,'#a6c9e3bb')
+ if(!track&&view!==2&&view!==3)names.forEach((s,i)=>{
+ let a=i*PI/2,[x,z]=project([-3*sin(a),3*cos(a),0]);circle(x,z,3,blue)
+ if(hypot(x-C[0],z-C[1])>r+25&&hypot(x-B[0],z-B[1])>rs+18)tag(x,z+18,s,blue,12)
+ })
+ if($('eq').checked){
+ ring3(E,U,Y,1.16,mint,'#47fab432')
+ path([project(add(E,noon,-1.2)),project(add(E,noon,3.7))],mint,1.5,'',[5,4])
+ }
+ path([B,C],gold+'cc',1.4,'',[6,5])
+ if($('rays').checked){
+ let perp=unit(cross(S,abs(dot3(S,eye))>.999?Z:eye))
+ for(let i=-2;i<=2;i++){
+ let of=scale(perp,i*.14),a=project(add(add(O,of),S,-.46)),b=project(add(add(E,of),S,.18)),q=project(add(add(E,of),S,.72))
+ let theta=Math.atan2(b[1]-a[1],b[0]-a[0])
+ path([a,b],gold+'aa',1.4)
+ if(hypot(b[0]-a[0],b[1]-a[1])>20)for(let h of [-.5,.5])path([q,[q[0]-8*cos(theta+h),q[1]-8*sin(theta+h)]],gold,2)
+ }}
+ const axisN=project(add(E,N,1.07)),axisS=project(add(E,N,-1.07))
+ if($('ax').checked){
+ path([axisN,axisS],'#f3ffff',2)
+ path([project(add(E,Z,-.95)),project(add(E,Z,.95))],blue,1.2,'',[4,4])
+ }
+ function sun(){
+ let [x,z]=B,glow=ctx.createRadialGradient(x,z,0,x,z,rs*2.2)
+ glow.addColorStop(0,'#fff5bb');glow.addColorStop(.45,'#ffad43');glow.addColorStop(.46,'#ffaf373f');glow.addColorStop(1,'#ffa70000')
+ circle(x,z,rs*2.2,glow);if(rs>19)tag(x,z+5,'太阳')
+ }
+ function globe3(){
+ let [x,z]=C
+ // Orthographic sphere: terminator projects as a half ellipse.
+ let sx=dot3(right,S),sy=-dot3(up,S),phase=dot3(eye,S)
+ ctx.save();ctx.translate(x,z);ctx.rotate(Math.atan2(sy,sx))
+ circle(0,0,r,'#112e50')
+ let limb=ctx.createLinearGradient(-r,0,r,0);limb.addColorStop(0,'#1a5881');limb.addColorStop(1,'#52bcd6')
+ let pts=[]
+ for(let i=0;i<=90;i++){let a=PI*i/90;pts.push([r*sin(a),-r*cos(a)])}
+ for(let i=90;i>=0;i--){let a=PI*i/90;pts.push([-r*phase*sin(a),-r*cos(a)])}
+ path(pts,'#9cdefb88',1,limb);ctx.restore()
+ function grid(fn,col,width){
+ let seg=[]
+ for(let i=0;i<=96;i++){
+ let v=fn(PI*i/48)
+ if(dot3(v,eye)>=-1e-8)seg.push(project(add(E,v,R)))
+ else{if(seg.length>1)path(seg,col,width);seg=[]}
+ }if(seg.length>1)path(seg,col,width)
+ }
+ for(let i=0;i<6;i++){let a=mix(noon,east,H+i*PI/6);grid(t=>mix(a,N,t),'#c3edff62',.8)}
+ for(let phi of new Set([0,T,-T,PI/2-T,T-PI/2]))grid(t=>mix(mix(noon,east,t),N,phi),phi===0?mint:abs(phi)===T?gold:'#c3e9ff',1.3)
+ let obs=mix(meridian,N,lat),p=project(add(E,obs,R))
+ circle(p[0],p[1],4.2,'#ffb576');if(dot3(obs,eye)<0)circle(p[0],p[1],2.6,'#092237')
+ if($('ax').checked&&hypot(axisN[0]-x,axisN[1]-z)>r+6){circle(axisN[0],axisN[1],3,mint);tag(axisN[0],axisN[1]-7,'北',mint)}
+ }
+ if(B[2]>C[2]){globe3();sun()}else{sun();globe3()}
+ if($('arc').checked){
+ const a=W-72,b=51
+ ctx.fillStyle='#071827e6';ctx.fillRect(W-144,0,144,95)
+ path([[a-60,b],[a+60,b]],blue,2)
+ path([[a-60*cos(T),b-60*sin(T)],[a+60*cos(T),b+60*sin(T)]],mint,2)
+ path(Array.from({length:31},(_,i)=>[a-36*cos(T*i/30),b-36*sin(T*i/30)]),gold,2)
+ tag(a,16,'黄赤交角 '+deg(T/D),gold,12)
+ tag(a,90,'沿交线观察',w,11)
+ }
+ if(view===4)tag(48,A/2-40,'阳光 →',gold)
+ $('readout').textContent='黄赤交角 '+deg(T/D)+'　太阳赤纬 '+(delta>eps?'+':'')+deg(delta/D)
+ if(lastView!==view){$('guide').textContent=tips[view];[...$('views').children].forEach((b,i)=>b.classList.toggle('active',i===view));lastView=view}
+}
+window.addEventListener('resize',paint)
+function stepFrame(dir){
+ halt();let spin=$('frame').value==='spin',s=$(spin?'hour':'lon'),n=spin?1440:360
+ s.value=(+s.value+n+dir*(spin?5:.5))%n;render()
+}
+$('prior').onclick=()=>stepFrame(-1);$('after').onclick=()=>stepFrame(1);$('pause').onclick=halt
+setView(0)
+
 render()
 </script></html>
